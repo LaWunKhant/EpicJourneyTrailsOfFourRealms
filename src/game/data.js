@@ -15,10 +15,10 @@ export const RULES = {
 // Board order (clockwise). On the square board: Aztec = left side,
 // Egypt = top, Atlantis = right side, Rome = bottom.
 export const REALMS = [
-  { id: 'aztec', name: 'Aztec Jungle', short: 'Aztec', color: '#3ddc84', dark: '#0f3d24', labels: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'], icon: '🌿' },
-  { id: 'egypt', name: 'Egyptian Desert', short: 'Egypt', color: '#f5b93a', dark: '#4a3209', labels: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'], icon: '🏜️' },
-  { id: 'atlantis', name: 'Atlantis Depths', short: 'Atlantis', color: '#39c6f0', dark: '#0b3446', labels: ['α', 'β', 'γ', 'δ', 'ε', 'ζ', 'η', 'θ', 'ι', 'κ'], icon: '🌊' },
-  { id: 'rome', name: 'Roman Empire', short: 'Rome', color: '#e5483f', dark: '#4a1210', labels: ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'], icon: '🏛️' },
+  { id: 'aztec', name: 'Aztec Realm', short: 'Aztec', color: '#3ddc84', dark: '#0f3d24', labels: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'], icon: '🌿' },
+  { id: 'egypt', name: 'Egypt Realm', short: 'Egypt', color: '#f5b93a', dark: '#4a3209', labels: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'], icon: '🏜️' },
+  { id: 'atlantis', name: 'Atlantis Realm', short: 'Atlantis', color: '#39c6f0', dark: '#0b3446', labels: ['α', 'β', 'γ', 'δ', 'ε', 'ζ', 'η', 'θ', 'ι', 'κ'], icon: '🌊' },
+  { id: 'rome', name: 'Rome Realm', short: 'Rome', color: '#e5483f', dark: '#4a1210', labels: ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'], icon: '🏛️' },
 ]
 
 export const BOARD_SIZE = REALMS.length * RULES.tilesPerRealm // 40

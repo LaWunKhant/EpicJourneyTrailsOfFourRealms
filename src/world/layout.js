@@ -1,63 +1,72 @@
 // ============================================================
-//  World map layout: WHERE each of the 40 tiles is drawn.
-//  This is only about looks. Tile order and rules live in game/data.js.
-//  The world is 1600 x 1000 "world pixels" and is scaled to fit the window.
+//  World layout: the ROUND world (v3, 20 Dec 2026).
+//  Pieces of different worlds crash together into one disc.
+//  Each realm is one slice of the disc; a winding trail runs through all slices.
+//  The number of slices follows REALMS in game/data.js (4 now, 5–6 later).
+//  This file is only about looks. Tile order and rules live in game/data.js.
 // ============================================================
-export const WORLD = { w: 1600, h: 1000, cx: 800, cy: 500 }
+import { REALMS, RULES } from '../game/data.js'
 
-// The trail is one smooth closed curve. Each realm has 10 control points.
-// The first point of a realm is its gate. Move a number to bend the trail.
-const TRAIL = [
-  // Aztec (top left): left gate -> top gate
-  [[105, 500], [100, 335], [122, 190], [212, 108], [318, 150], [362, 270], [440, 368], [548, 345], [585, 225], [655, 128]],
-  // Egypt (top right): top gate -> right gate
-  [[800, 95], [945, 128], [1018, 228], [1052, 348], [1160, 372], [1236, 268], [1285, 148], [1392, 108], [1480, 192], [1500, 335]],
-  // Atlantis (bottom right): right gate -> bottom gate
-  [[1495, 500], [1500, 665], [1478, 810], [1388, 892], [1282, 850], [1238, 730], [1160, 632], [1052, 655], [1015, 775], [945, 872]],
-  // Rome (bottom left): bottom gate -> left gate
-  [[800, 905], [655, 872], [582, 772], [548, 652], [440, 628], [364, 732], [315, 852], [208, 892], [120, 808], [100, 665]],
-]
+export const WORLD = { w: 1500, h: 1400, cx: 750, cy: 700 }
+export const DISC_R = 655 // outer edge of the world
+export const CORE_R = 150 // the portal in the middle
+const PATH_R = 548 // the trail is a round orbit around the core (like a moon's path)
+const WAVE = 0 // set above 0 to make the trail swing in and out inside each slice
 
-/** One point on a Catmull-Rom curve between b and c (t = 0..1). */
-function curvePoint(a, b, c, d, t) {
-  const f = (k) =>
-    0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t)
-  return { x: f(0), y: f(1) }
+const N = REALMS.length
+const DEG = Math.PI / 180
+export const SLICE_DEG = 360 / N
+/** Screen angle (0° = right, clockwise) where slice i starts. Aztec starts on the left. */
+export const sliceStart = (i) => 180 + SLICE_DEG * i
+
+/** One slice per realm: angles and a point in its middle (for labels, effects). */
+export const SLICES = REALMS.map((realm, i) => {
+  const a0 = sliceStart(i)
+  const a1 = a0 + SLICE_DEG
+  const mid = (a0 + a1) / 2
+  const at = (r) => ({ x: WORLD.cx + Math.cos(mid * DEG) * r, y: WORLD.cy + Math.sin(mid * DEG) * r })
+  return { realm, index: i, a0, a1, mid, center: at(DISC_R * 0.56), label: at(DISC_R + 52) }
+})
+
+/** Point on the trail inside slice i, u = 0..1 across the slice. */
+function trailPoint(i, u) {
+  const a = (sliceStart(i) + SLICE_DEG * u) * DEG
+  const r = PATH_R + WAVE * Math.sin(u * Math.PI * 3) // in, out, in — meets the next slice at PATH_R
+  return { x: WORLD.cx + Math.cos(a) * r, y: WORLD.cy + Math.sin(a) * r }
 }
 
-const controls = TRAIL.flat()
-const STEPS = 30
+const STEPS = 240
+const curves = REALMS.map((_, i) => Array.from({ length: STEPS + 1 }, (_, s) => trailPoint(i, s / STEPS)))
 
-/** Fine points along one realm's part of the trail. */
-function realmCurve(realmIndex) {
-  const out = []
-  for (let i = realmIndex * 10; i < realmIndex * 10 + 10; i++) {
-    const at = (k) => controls[(k + controls.length) % controls.length]
-    for (let s = 0; s < STEPS; s++) out.push(curvePoint(at(i - 1), at(i), at(i + 1), at(i + 2), s / STEPS))
-  }
-  return out
-}
+/** The whole trail as fine points (road, running lights). */
+export const TRAIL_POINTS = curves.flatMap((c) => c.slice(0, STEPS))
 
-const curves = TRAIL.map((_, r) => realmCurve(r))
-
-/** The whole trail as fine points (used for the road and the running lights). */
-export const TRAIL_POINTS = curves.flat()
-
-/** Put 10 tiles at equal distances along each realm's curve. */
-export const TILE_POS = curves.flatMap((points, r) => {
-  const line = [...points, curves[(r + 1) % curves.length][0]]
+/** Tiles at equal distances along each slice's trail. The first tile of a realm (its gate) sits on the crack. */
+export const TILE_POS = curves.flatMap((line) => {
   const dist = [0]
   for (let i = 1; i < line.length; i++) dist.push(dist[i - 1] + Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y))
   const total = dist[dist.length - 1]
-  return Array.from({ length: 10 }, (_, n) => {
-    const want = (total * n) / 10
-    const i = Math.max(1, dist.findIndex((d) => d >= want))
-    const t = (want - dist[i - 1]) / (dist[i] - dist[i - 1])
-    return { x: line[i - 1].x + (line[i].x - line[i - 1].x) * t, y: line[i - 1].y + (line[i].y - line[i - 1].y) * t }
+  const n = RULES.tilesPerRealm
+  return Array.from({ length: n }, (_, k) => {
+    const want = (total * k) / n
+    const j = Math.max(1, dist.findIndex((d) => d >= want))
+    const t = (want - dist[j - 1]) / (dist[j] - dist[j - 1] || 1)
+    return { x: line[j - 1].x + (line[j].x - line[j - 1].x) * t, y: line[j - 1].y + (line[j].y - line[j - 1].y) * t }
   })
 })
 
-/** Distance from a spot to the trail (used to keep trees off the road). */
+/** SVG path of a slice (a wedge between the core and the rim), shrunk by `gap` to leave a crack. */
+export function wedgePath(i, gap = 0) {
+  const s = SLICES[i]
+  const pad = (r) => (gap / r) / DEG // angle that equals `gap` pixels at radius r
+  const p = (deg, r) => `${(WORLD.cx + Math.cos(deg * DEG) * r).toFixed(1)} ${(WORLD.cy + Math.sin(deg * DEG) * r).toFixed(1)}`
+  const rIn = CORE_R - 20
+  const rOut = DISC_R
+  const large = SLICE_DEG > 180 ? 1 : 0
+  return `M${p(s.a0 + pad(rIn), rIn)} L${p(s.a0 + pad(rOut), rOut)} A${rOut} ${rOut} 0 ${large} 1 ${p(s.a1 - pad(rOut), rOut)} L${p(s.a1 - pad(rIn), rIn)} A${rIn} ${rIn} 0 ${large} 0 ${p(s.a0 + pad(rIn), rIn)} Z`
+}
+
+/** Distance from a spot to the trail. */
 export function distanceToTrail(x, y) {
   let best = Infinity
   for (let i = 0; i < TRAIL_POINTS.length; i += 4) {

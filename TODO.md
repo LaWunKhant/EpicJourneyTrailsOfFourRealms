@@ -57,3 +57,16 @@ Next, in this order:
 - [ ] Short gameplay clip for X
 - [ ] Upload to itch.io (free / pay-what-you-want)
 - [ ] Collect feedback, update GAME_DESIGN.md
+
+## Phase 2b — Epic look (20 Dec)
+- [x] Epic card frame (gold bevel, ribbon name, type gem, art window) — art slots ready
+- [x] Carved-stone tiles with gold rims and realm runes; gate arches with crystals
+- [x] Painted world map support: drop `public/assets/world/world-map.jpg` in and it replaces the drawn landscape
+- [x] Round world board: realm slices, glowing cracks, floating rocks, starry void, winding trail (20 Dec)
+- [ ] Paint the 4 realm pictures in Gemini (docs/ART_PROMPTS.md §1) → public/assets/realms/
+- [ ] Use Moon's Canva cards as the card faces (export PNGs named by card id)
+- [ ] Realm entry: camera zoom + anime-style realm title card
+- [ ] Later: realm picker + 5–6 realms / Rift slices
+- [ ] Make the 28 card pictures (docs/ART_PROMPTS.md §2)
+- [ ] Julius portrait + matching hero set (§3)
+- [ ] Finish the lore (docs/LORE.md ✏️ items)

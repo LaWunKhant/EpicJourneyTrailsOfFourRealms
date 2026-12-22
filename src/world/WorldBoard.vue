@@ -1,21 +1,21 @@
 <script setup>
 // The world map board. It only SHOWS the game state (rules stay in store.js).
-// Layers from back to front: landscape, scenery, small lights, tiles, heroes.
+// Layers from back to front: round world (slices, cracks, trail), small lights, tiles, heroes.
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { REALMS, TILES } from '../game/data.js'
 import { game, startTile, rollForStart, rollAndMove } from '../game/store.js'
-import { TILE_POS, WORLD } from './layout.js'
-import { getTerrain } from './terrain.js'
-import { scenerySvg } from './scenery.js'
+import { TILE_POS, WORLD, SLICES, CORE_R } from './layout.js'
+import RoundWorld from './RoundWorld.vue'
 import AmbientFx from './AmbientFx.vue'
 import WorldDice from './WorldDice.vue'
 import WorldTile from './WorldTile.vue'
 import WorldToken from './WorldToken.vue'
 
-const scenery = scenerySvg()
+
 // Draw tiles from top to bottom so arches overlap correctly
 const drawOrder = [...TILES].sort((a, b) => TILE_POS[a.index].y - TILE_POS[b.index].y)
-const REALM_LABELS = [{ x: 430, y: 452 }, { x: 1120, y: 452 }, { x: 1120, y: 566 }, { x: 430, y: 566 }]
+const REALM_LABELS = SLICES.map((s) => s.label)
+const coreStyle = (size) => ({ left: `${WORLD.cx - size / 2}px`, top: `${WORLD.cy - size / 2}px`, width: `${size}px`, height: `${size}px` })
 
 const isStart = (i) => game.startRealm !== null && i === startTile()
 const current = computed(() => game.players[game.current])
@@ -30,7 +30,6 @@ function shiftOf(p) {
 
 // ---------- fit the world in the window + camera ----------
 const view = ref(null)
-const terrain = ref(null)
 const size = reactive({ w: 1600, h: 1000 })
 const follow = ref(localStorage.getItem('ej-camera') !== 'off')
 const focus = ref(null)
@@ -69,7 +68,6 @@ watch(
 
 let observer
 onMounted(() => {
-  terrain.value.getContext('2d').drawImage(getTerrain(), 0, 0)
   observer = new ResizeObserver(([e]) => {
     size.w = e.contentRect.width
     size.h = e.contentRect.height
@@ -136,13 +134,12 @@ const tip = computed(() => {
 
 <template>
   <div ref="view" class="world-view">
-    <div class="world" :style="{ transform: camera }">
-      <canvas ref="terrain" class="w-layer" :width="WORLD.w" :height="WORLD.h"></canvas>
-      <svg class="w-layer" :viewBox="`0 0 ${WORLD.w} ${WORLD.h}`" aria-hidden="true" v-html="scenery"></svg>
+    <div class="world" :style="{ transform: camera, width: `${WORLD.w}px`, height: `${WORLD.h}px` }">
+      <RoundWorld />
       <AmbientFx />
 
-      <div class="vortex"></div>
-      <img class="hub" :src="'./assets/emblem.png'" alt="" />
+      <div class="vortex" :style="coreStyle(CORE_R * 2.3)"></div>
+      <img class="hub" :src="'./assets/emblem.png'" alt="" :style="coreStyle(CORE_R * 1.85)" />
 
       <svg class="w-layer" :viewBox="`0 0 ${WORLD.w} ${WORLD.h}`" role="img" aria-label="World map with 40 tiles">
         <defs>
@@ -151,6 +148,30 @@ const tip = computed(() => {
             <stop offset=".5" stop-color="#d79b3a" />
             <stop offset="1" stop-color="#7a4c14" />
           </linearGradient>
+          <linearGradient id="tileRim" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff3c8" />
+            <stop offset=".35" stop-color="#e2a948" />
+            <stop offset=".6" stop-color="#8a5517" />
+            <stop offset="1" stop-color="#f0c66e" />
+          </linearGradient>
+          <radialGradient id="tileStone" cx=".45" cy=".35" r=".75">
+            <stop offset="0" stop-color="#4a3d33" />
+            <stop offset=".6" stop-color="#241a13" />
+            <stop offset="1" stop-color="#0d0805" />
+          </radialGradient>
+          <radialGradient id="moonFace" cx=".38" cy=".32" r=".8">
+            <stop offset="0" stop-color="#fffdf2" />
+            <stop offset=".45" stop-color="#ece3c8" />
+            <stop offset="1" stop-color="#a99d80" />
+          </radialGradient>
+          <radialGradient id="moonShade" cx=".62" cy=".7" r=".7">
+            <stop offset=".55" stop-color="#000" stop-opacity="0" />
+            <stop offset="1" stop-color="#000" stop-opacity=".45" />
+          </radialGradient>
+          <radialGradient id="tileGlow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#fff" stop-opacity=".55" />
+            <stop offset="1" stop-color="#fff" stop-opacity="0" />
+          </radialGradient>
         </defs>
         <text v-for="(l, i) in REALM_LABELS" :key="i" :x="l.x" :y="l.y" class="realm-name" :fill="REALMS[i].color">{{ REALMS[i].name }}</text>
         <WorldTile
@@ -189,7 +210,7 @@ const tip = computed(() => {
         />
       </template>
 
-      <button class="dice-spot" :disabled="!canRoll" :aria-label="canRoll ? 'Roll the die' : `Die shows ${game.dice || 'nothing yet'}`" @click="roll">
+      <button class="dice-spot" :style="coreStyle(160)" :disabled="!canRoll" :aria-label="canRoll ? 'Roll the die' : `Die shows ${game.dice || 'nothing yet'}`" @click="roll">
         <WorldDice />
         <span v-if="canRoll" class="dice-call">{{ game.phase === 'start' ? 'Roll to start' : `${current.name}, roll!` }}</span>
       </button>
@@ -209,25 +230,25 @@ const tip = computed(() => {
 
 <style scoped>
 .world-view { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 18px; user-select: none; }
-.world { position: absolute; left: 0; top: 0; width: 1600px; height: 1000px; transform-origin: 0 0; transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.3, 1); }
-.world :deep(.w-layer) { position: absolute; left: 0; top: 0; width: 1600px; height: 1000px; overflow: visible; }
+.world { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.3, 1); }
+.world :deep(.w-layer) { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
 .world :deep(canvas.w-layer), .vortex, .hub { pointer-events: none; }
 
 .vortex {
-  position: absolute; left: 618px; top: 318px; width: 364px; height: 364px; border-radius: 50%;
+  position: absolute; border-radius: 50%;
   background: repeating-conic-gradient(from 0deg, #b8f6ff66 0deg, #1a86b000 26deg, #062a4455 50deg, #b8f6ff66 72deg);
   -webkit-mask: radial-gradient(#000 52%, #0000 70%); mask: radial-gradient(#000 52%, #0000 70%);
   animation: swirl 14s linear infinite;
 }
 @keyframes swirl { to { transform: rotate(-360deg); } }
-.hub { position: absolute; left: 650px; top: 350px; width: 300px; filter: drop-shadow(0 14px 18px #000b); }
+.hub { position: absolute; filter: drop-shadow(0 14px 18px #000b); }
 
 .realm-name {
-  font: 900 29px 'Cinzel', Georgia, serif; letter-spacing: 2px; text-anchor: middle;
+  font: 900 34px 'Cinzel', Georgia, serif; letter-spacing: 3px; text-anchor: middle;
   paint-order: stroke; stroke: #1a0e05; stroke-width: 7px; stroke-linejoin: round;
 }
 
-.dice-spot { position: absolute; left: 720px; top: 420px; width: 160px; height: 160px; display: grid; place-items: center; background: none; border: 0; z-index: 1100; }
+.dice-spot { position: absolute; display: grid; place-items: center; background: none; border: 0; z-index: 1100; }
 .dice-spot:disabled { opacity: 1; cursor: default; }
 .dice-spot:not(:disabled):hover { transform: scale(1.07); }
 .dice-spot:focus-visible { outline: 4px solid #fff3c4; border-radius: 50%; }

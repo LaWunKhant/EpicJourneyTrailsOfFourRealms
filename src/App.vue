@@ -4,7 +4,6 @@ import { game } from './game/store.js'
 import SetupScreen from './components/SetupScreen.vue'
 import GameBoard from './components/GameBoard.vue'
 import WorldBoard from './world/WorldBoard.vue'
-import { getTerrain } from './world/terrain.js'
 import PlayerPanel from './components/PlayerPanel.vue'
 import ActionPanel from './components/ActionPanel.vue'
 import HandBar from './components/HandBar.vue'
@@ -13,6 +12,7 @@ import EventModal from './components/EventModal.vue'
 import PromptModal from './components/PromptModal.vue'
 import WinScreen from './components/WinScreen.vue'
 import PrintSheets from './components/PrintSheets.vue'
+import AudioDirector from './components/AudioDirector.vue'
 
 // ?print = printable card sheets, ?gallery = all cards on one page
 const params = new URLSearchParams(window.location.search)
@@ -24,8 +24,6 @@ function switchBoard() {
   boardView.value = boardView.value === 'world' ? 'classic' : 'world'
   localStorage.setItem('ej-board', boardView.value)
 }
-// Paint the landscape while the players choose heroes, so the game starts fast
-if (!printMode) setTimeout(getTerrain, 400)
 </script>
 
 <template>
@@ -59,4 +57,6 @@ if (!printMode) setTimeout(getTerrain, 400)
     <EventModal />
     <WinScreen v-if="game.screen === 'over'" />
   </div>
+
+  <AudioDirector v-if="!printMode" />
 </template>

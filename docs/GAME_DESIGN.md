@@ -162,6 +162,16 @@ Attack: play on your turn instead of / after moving ❓. Discard after use unles
 - World story: why the four realms are connected, what the portals are, what the heroes seek
 - One short backstory per hero (written by Moon, original — no copied characters)
 
+## 6b. Round world board (agreed 20 Dec)
+- The board is round: one slice per realm, crashing together at glowing cracks, the Compass
+  vortex in the centre. The trail winds through every slice; each realm's first tile (gate)
+  sits on the crack.
+- **Now: 4 realms** (4 slices of 90°).
+- **Later (5–6 players / expansions):** more realms, or swap a realm (e.g. Egypt → Dynasty).
+  Physical version idea: 6 slots of 60°; empty slots get **Rift** slices (short path, chaos
+  events). Every slice's path starts and ends at the same point, so realms can be swapped.
+  ❓ Tiles per realm with 6 realms (60 tiles is long; maybe 8 per realm).
+
 ## 7. Future updates
 - New realms: Shogun, Norse, Dynasty, Mystery (expansions, after the base game works).
 - **Relic update idea** (from the first prototype): find relics hidden in the realms and

@@ -2,13 +2,14 @@
 // Small moving lights on the map: fireflies, sand, bubbles, embers,
 // water flowing to the centre, and lights that run along the trail.
 import { onMounted, onUnmounted, ref } from 'vue'
-import { TRAIL_POINTS, WORLD } from './layout.js'
+import { TRAIL_POINTS, WORLD, SLICES, DISC_R, CORE_R } from './layout.js'
 
 const canvas = ref(null)
 let frame = 0
 const R = Math.random
 
-const AREAS = [[60, 60, 660, 400], [880, 60, 660, 400], [880, 560, 660, 380], [60, 560, 660, 380]]
+// A box around the middle of each realm slice
+const AREAS = SLICES.map((s) => [s.center.x - DISC_R * 0.32, s.center.y - DISC_R * 0.32, DISC_R * 0.64, DISC_R * 0.64])
 const KINDS = [
   { n: 26, color: '190,255,120', size: 2.6, vx: 0, vy: -4, wander: 16 }, // fireflies
   { n: 26, color: '255,226,160', size: 1.9, vx: 46, vy: 5, wander: 6 }, // sand in the wind
@@ -49,12 +50,14 @@ function drawBit(c, b, dt) {
 function drawFlow(c, f, dt) {
   f.d += f.v * dt * (1 + f.d)
   if (f.d > 1) f.d = 0
-  const [dx, dy] = [[-1, 0], [0, -1], [1, 0], [0, 1]][f.side]
-  const far = dx ? WORLD.cx - 40 : WORLD.cy - 30
-  const r = far + (150 - far) * f.d
+  // sparks flow along the cracks (slice borders) into the core
+  const a = (SLICES[f.side % SLICES.length].a0 * Math.PI) / 180
+  const [dx, dy] = [Math.cos(a), Math.sin(a)]
+  const far = DISC_R - 20
+  const r = far + (CORE_R - far) * f.d
   const x = WORLD.cx + dx * r + dy * f.off
   const y = WORLD.cy + dy * r + dx * f.off
-  c.strokeStyle = `rgba(215,250,255,${Math.sin(f.d * Math.PI) * 0.6})`
+  c.strokeStyle = `rgba(255,230,160,${Math.sin(f.d * Math.PI) * 0.7})`
   c.beginPath()
   c.moveTo(x, y)
   c.lineTo(x + dx * 16, y + dy * 16)
@@ -95,4 +98,4 @@ onMounted(() => {
 onUnmounted(() => cancelAnimationFrame(frame))
 </script>
 
-<template><canvas ref="canvas" class="w-layer" width="1200" height="750"></canvas></template>
+<template><canvas ref="canvas" class="w-layer" :width="WORLD.w * 0.75" :height="WORLD.h * 0.75"></canvas></template>
