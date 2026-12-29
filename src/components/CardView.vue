@@ -5,6 +5,7 @@
 import { computed, ref, watch } from 'vue'
 import { CARD_TYPES } from '../game/cards.js'
 import { REALMS } from '../game/data.js'
+import { cardArtUri } from './cardArt.js'
 
 const props = defineProps({
   card: { type: Object, required: true },
@@ -23,6 +24,7 @@ const rangeText = computed(() => {
 })
 
 const artSrc = computed(() => `./assets/cards/${props.card.id}.jpg`)
+const drawnArt = computed(() => cardArtUri(props.card.id)) // picture drawn in code
 const hasArt = ref(true)
 watch(() => props.card.id, () => (hasArt.value = true))
 </script>
@@ -51,6 +53,7 @@ watch(() => props.card.id, () => (hasArt.value = true))
       <div class="inner">
         <div class="art">
           <img v-if="hasArt" :src="artSrc" alt="" @error="hasArt = false" />
+          <img v-else-if="drawnArt" :src="drawnArt" alt="" />
           <template v-else>
             <div class="art-rays"></div>
             <span class="art-icon">{{ card.icon }}</span>
@@ -153,11 +156,17 @@ watch(() => props.card.id, () => (hasArt.value = true))
   padding: 0.32em 0.9em;
   text-align: center;
   font: 900 0.98em/1.05 'Cinzel', Georgia, serif;
-  color: #fff6dc;
+  color: #ffeec4;
   text-shadow: 0 0.08em 0.15em #000, 0 0 0.6em color-mix(in srgb, var(--tc) 60%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 85%, #fff 15%), color-mix(in srgb, var(--tc) 70%, #000));
+  /* gold edge outside, dark metal plate inside (the ::before) */
+  background: linear-gradient(180deg, #fff0b8, #c98f34 45%, #6e4210 70%, #e9b44c);
   clip-path: polygon(0 50%, 5% 0, 95% 0, 100% 50%, 95% 100%, 5% 100%);
   z-index: 1;
+}
+.banner::before {
+  content: ''; position: absolute; inset: 0.1em 0.22em; z-index: -1;
+  clip-path: polygon(0 50%, 5% 0, 95% 0, 100% 50%, 95% 100%, 5% 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 60%, #000), color-mix(in srgb, var(--tc) 22%, #000) 60%, color-mix(in srgb, var(--tc) 40%, #000));
 }
 .banner::after {
   content: ''; position: absolute; inset: 0.12em 4%;

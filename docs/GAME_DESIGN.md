@@ -53,10 +53,10 @@ Board order (clockwise): Aztec (1–10) → Egypt (1–10) → Atlantis (α–κ
   - *Blood Ritual* (once per turn, optional): pay 1 heart to either move +3 or draw 2 cards.
   - *Sun's Blessing*: heal 1 every time she enters the Aztec realm.
   - *Lifesteal*: her attacks heal her 1 heart.
-  - Max hearts: 3
+  - Max hearts: 3 (4 in the Aztec Realm — Sun Altar)
 - Use "she" (the slide mixed he/she).
-  - **Sun Altar (start bonus, 19 Dec):** if the journey starts in the Aztec realm, she
-    starts with 2 cards (everyone else starts with 0). She can use Blood Mark from turn 1.
+  - **Sun Altar (changed 29 Dec):** in the Aztec Realm her max hearts are **4** (3 elsewhere).
+    When she leaves the Aztec Realm, a 4th heart fades. (Replaces the old "start with 2 cards" bonus.)
 
 ### General hero rules ❓
 - What happens at 0 hearts? (prototype: back to realm start, full hearts, skip a turn)

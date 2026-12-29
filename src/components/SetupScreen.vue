@@ -41,6 +41,13 @@ function start() {
           <div class="hero-state">{{ playing[hero.id] ? '✔ Playing' : 'Not playing' }}</div>
         </div>
       </button>
+      <div class="hero-card soon-card">
+        <div class="hero-img soon-img">?</div>
+        <div class="hero-info">
+          <div class="hero-name">New Champions</div>
+          <div class="hero-title">More heroes from every realm — coming soon</div>
+        </div>
+      </div>
     </div>
 
     <button class="btn-gold big" :disabled="!canStart" @click="start">Begin the Journey</button>
@@ -63,3 +70,8 @@ function start() {
     </details>
   </div>
 </template>
+
+<style scoped>
+.soon-card { opacity: 0.5; border-style: dashed; cursor: default; }
+.soon-img { display: grid; place-items: center; font: 900 4rem 'Cinzel', serif; color: #b9a37f; background: radial-gradient(circle, #3a2716, #120d0a); }
+</style>

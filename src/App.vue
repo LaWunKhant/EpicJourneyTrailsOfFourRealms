@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { game } from './game/store.js'
-import SetupScreen from './components/SetupScreen.vue'
+import IntroFlow from './components/IntroFlow.vue'
 import GameBoard from './components/GameBoard.vue'
 import WorldBoard from './world/WorldBoard.vue'
 import PlayerPanel from './components/PlayerPanel.vue'
@@ -29,7 +29,7 @@ function switchBoard() {
 <template>
   <PrintSheets v-if="printMode" :mode="printMode" />
 
-  <SetupScreen v-else-if="game.screen === 'setup'" />
+  <IntroFlow v-else-if="game.screen === 'setup'" />
 
   <div v-else class="game-layout" :class="boardView">
     <aside class="side left">

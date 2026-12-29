@@ -44,6 +44,18 @@ export const distance = (a, b) => {
   return Math.min(d, BOARD_SIZE - d)
 }
 const others = (p) => game.players.filter((o) => o !== p)
+
+/** Max hearts right now. Xochitl — Sun Altar: 4 in the Aztec Realm, 3 elsewhere. */
+export function maxHp(p) {
+  return p.heroId === 'xochitl' && REALMS[realmOf(p.pos)].id === 'aztec' ? RULES.maxHearts + 1 : RULES.maxHearts
+}
+/** After a hero moves: if they lost their extra heart's place (left the Aztec Realm), cut hearts back. */
+function clampHp(p) {
+  if (p.hp > maxHp(p)) {
+    p.hp = maxHp(p)
+    log(`Sun Altar fades: ${p.name} is back to ${maxHp(p)} hearts outside the Aztec Realm.`)
+  }
+}
 const byHero = (id) => game.players.find((p) => p.heroId === id)
 
 function log(text) {
@@ -227,13 +239,9 @@ export async function rollForStart() {
   game.players.forEach((p) => (p.pos = startTile()))
   log(`The journey starts in the ${REALMS[realmIdx].name}.`)
 
-  // Xochitl — Sun Altar
+  // Xochitl — Sun Altar: 4 hearts while in the Aztec Realm
   const xo = byHero('xochitl')
-  if (xo && REALMS[realmIdx].id === 'aztec') {
-    log("Sun Altar: Xochitl starts with 2 cards.")
-    await drawCard(xo, { show: false })
-    await drawCard(xo, { show: false })
-  }
+  if (xo) xo.hp = maxHp(xo)
   // The chooser moves last
   game.current = (chooser.seat + 1) % game.players.length
   roundStarter = game.current
@@ -376,6 +384,7 @@ function pushBack(p, n) {
     }
     p.pos = (p.pos - 1 + BOARD_SIZE) % BOARD_SIZE
   }
+  clampHp(p)
 }
 
 async function crossStart(p) {
@@ -405,9 +414,10 @@ async function spawnDiamond() {
 }
 
 async function enterRealm(p, realmIdx) {
+  clampHp(p)
   const realm = REALMS[realmIdx].id
   // Xochitl — Sun's Blessing
-  if (p.heroId === 'xochitl' && realm === 'aztec' && p.hp < RULES.maxHearts) {
+  if (p.heroId === 'xochitl' && realm === 'aztec' && p.hp < maxHp(p)) {
     p.hp++
     log("Sun's Blessing: Xochitl heals 1.")
   }
@@ -516,7 +526,7 @@ async function loseHearts(p, n, source) {
   log(`${p.name} loses ${n} heart${n > 1 ? 's' : ''}${source ? ` (${source})` : ''}.`)
   // Xochitl — Blood Mark heals her
   const xo = byHero('xochitl')
-  if (xo && xo !== p && xo.markTarget === p.heroId && xo.hp < RULES.maxHearts && xo.hp > 0) {
+  if (xo && xo !== p && xo.markTarget === p.heroId && xo.hp < maxHp(xo) && xo.hp > 0) {
     xo.hp++
     log('Blood Mark: Xochitl heals 1.')
   }
@@ -530,7 +540,7 @@ async function fall(p) {
       { label: '🔱 Revive here', value: true, card: def(rebirth) }, { label: 'No', value: false }] })
     if (use) {
       toBottom(removeFrom(p.hand, rebirth))
-      p.hp = RULES.maxHearts
+      p.hp = maxHp(p)
       log(`Tide of Rebirth! ${p.name} revives on the spot.`)
       await drawCard(p, { show: false })
       await drawCard(p, { show: false })
@@ -546,7 +556,7 @@ async function fall(p) {
   }
   const start = realmOf(p.pos) * RULES.tilesPerRealm
   p.pos = start
-  p.hp = RULES.maxHearts
+  p.hp = maxHp(p)
   p.stun = 1
   log(`${p.name} has fallen! Back to the start of the realm, skip a turn.`)
   await showModal({ icon: '💀', title: `${p.name} has fallen`, text: 'Back to the start of this realm with full hearts. Skip your next turn.' })
@@ -610,7 +620,7 @@ export function cannotPlay(p, inst) {
   const c = def(inst)
   if (game.phase !== 'action' || p !== cur()) return 'Not your action phase'
   if (c.reaction && c.effect !== 'breaker') return 'Reaction card — used automatically when needed'
-  if ((c.effect === 'heal1' || c.effect === 'heal2') && p.hp >= RULES.maxHearts) return 'Hearts are full'
+  if ((c.effect === 'heal1' || c.effect === 'heal2') && p.hp >= maxHp(p)) return 'Hearts are full'
   if (c.type === 'trap' && game.traps[p.pos]) return 'A trap is already on this tile'
   if (c.type === 'disaster' && REALMS[realmOf(p.pos)].id !== c.realm) return `Play it while in ${REALMS.find((r) => r.id === c.realm).short}`
   if (c.effect === 'swap' && !others(p).some((o) => distance(o.pos, p.pos) <= 5 && o.pos !== p.pos)) return 'Nobody within 5 tiles'
@@ -640,7 +650,7 @@ export async function playCard(inst) {
     case 'heal1':
     case 'heal2': {
       const n = c.effect === 'heal1' ? 1 : 2
-      p.hp = Math.min(RULES.maxHearts, p.hp + n)
+      p.hp = Math.min(maxHp(p), p.hp + n)
       log(`${p.name} uses ${c.name} and heals.`)
       toBottom(inst)
       break
@@ -671,6 +681,8 @@ export async function playCard(inst) {
       const targets = others(p).filter((o) => distance(o.pos, p.pos) <= 5 && o.pos !== p.pos)
       const o = await ask({ who: p, title: 'Shadow Swap', text: 'Swap places with:', options: targets.map((t) => ({ label: t.name, value: t })) })
       ;[p.pos, o.pos] = [o.pos, p.pos]
+      clampHp(p)
+      clampHp(o)
       log(`${p.name} swaps places with ${o.name}!`)
       toBottom(inst)
       break
@@ -700,10 +712,10 @@ export async function playCard(inst) {
         await showModal({ icon: '🎲', title: `Rolled ${v}`, text: '−1 heart.' })
         await loseHearts(p, 1, "Gambler's Fate")
       } else if (v <= 5) {
-        p.hp = Math.min(RULES.maxHearts, p.hp + 1)
+        p.hp = Math.min(maxHp(p), p.hp + 1)
         await showModal({ icon: '🎲', title: `Rolled ${v}`, text: 'Heal 1.' })
       } else {
-        p.hp = Math.min(RULES.maxHearts, p.hp + 1)
+        p.hp = Math.min(maxHp(p), p.hp + 1)
         await showModal({ icon: '🎲', title: `Rolled ${v}!`, text: 'Forward 3 and heal 1.' })
         await moveSteps(p, 3)
         if (!game.winner) await resolveLanding(p)
@@ -714,6 +726,7 @@ export async function playCard(inst) {
       toBottom(inst)
       const where = diamondPos()
       p.pos = where
+      clampHp(p)
       log(`☀️ ${p.name} blinks to the diamond!`)
       await resolveLanding(p)
       break
@@ -825,7 +838,7 @@ async function applyHit(attacker, target, c, damage) {
   }
   if (damage > 0) {
     // Xochitl lifesteal
-    if (attacker.heroId === 'xochitl' && attacker.hp < RULES.maxHearts) {
+    if (attacker.heroId === 'xochitl' && attacker.hp < maxHp(attacker)) {
       attacker.hp++
       log('Lifesteal: Xochitl heals 1.')
     }

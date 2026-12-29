@@ -1,6 +1,6 @@
 <script setup>
 import { RULES, REALMS, TILES } from '../game/data.js'
-import { game, heroOf, handLimit, def } from '../game/store.js'
+import { game, heroOf, handLimit, def, maxHp } from '../game/store.js'
 </script>
 
 <template>
@@ -22,7 +22,7 @@ import { game, heroOf, handLimit, def } from '../game/store.js'
         </div>
         <div class="ptitle">{{ heroOf(p).title }}</div>
         <div class="hp">
-          <span v-for="n in RULES.maxHearts" :key="n" :class="{ lost: n > p.hp }">❤</span>
+          <span v-for="n in maxHp(p)" :key="n" :class="{ lost: n > p.hp }">❤</span>
         </div>
         <div class="pstats">
           🃏 {{ p.hand.length }}/{{ handLimit(p) }}

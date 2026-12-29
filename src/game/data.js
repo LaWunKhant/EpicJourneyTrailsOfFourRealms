@@ -98,8 +98,8 @@ export const HEROES = [
     abilities: [
       'Blood Mark (once per lap): mark a hero. Traps hit them for +1, and she heals 1 whenever they lose hearts.',
       'Blood Ritual (once per turn): pay 1 heart to move +3 or draw 2 cards.',
-      "Sun's Blessing: heals 1 when she enters the Aztec realm. Her attacks heal her 1.",
-      'Sun Altar: if the journey starts in the Aztec realm, she starts with 2 cards.',
+      'Sun Altar: in the Aztec Realm she has 4 hearts (3 elsewhere) and heals 1 when she enters it.',
+      'Lifesteal: her attacks heal her 1.',
     ],
   },
 ]
