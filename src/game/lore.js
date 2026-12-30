@@ -36,8 +36,9 @@ export const LORE_PAGES = [
     text: [
       'Chosen champions rise — each a product of their homeland, each bound by destiny to race, battle, and outwit the others.',
       'From their thrones in the sky, the Gods watch… and cheer for their own.',
-      `Only the mightiest traveler will carry the ${PRIZE.name} through the Final Lap — and claim the throne of the new world.`,
     ],
+    // shown last, in the big decorative font
+    finale: `Only the mightiest traveler will carry the ${PRIZE.name} through the Final Lap — and claim the throne of the new world.`,
   },
 ]
 
@@ -86,12 +87,12 @@ export const FUTURE_REALMS = [
 
 /** "How to win" steps. */
 export const HOW_TO_WIN = [
-  { icon: '🎲', title: 'Roll and travel', text: 'Each turn: roll the die, move around the four realms, draw a card, then play cards, hide traps or attack.' },
-  { icon: '🃏', title: 'Lap 1 — prepare', text: 'Collect Power cards, weapons and traps. Hide traps for your rivals. Use your hero’s powers.' },
-  { icon: PRIZE.icon, title: `The ${PRIZE.name} appears`, text: `When the first hero completes a lap, the ${PRIZE.name} appears somewhere on the trail.` },
-  { icon: '🏃', title: 'Grab it and run', text: 'Land on it to take it. Carry it back to the starting realm — then the Final Lap begins.' },
-  { icon: '⚔️', title: 'Everyone hunts you', text: 'Rivals can duel you on your tile, attack you with weapons, or trap you. If you fall, it drops where you fell.' },
-  { icon: '👑', title: 'Win', text: `Survive one full Final Lap with the ${PRIZE.name} and you rule the new world.` },
+  { icon: '🎲', title: 'Roll & travel', text: 'Roll the die and journey around the four realms. Draw a card every turn.' },
+  { icon: '🃏', title: 'Prepare', text: 'On the first lap, gather weapons and powers. Hide traps for your rivals.' },
+  { icon: PRIZE.icon, title: `The ${PRIZE.name} rises`, text: 'When the first hero completes a lap, it appears somewhere on the trail.' },
+  { icon: '🏃', title: 'Seize it', text: 'Land on it to take it, then carry it back to the starting realm.' },
+  { icon: '⚔️', title: 'Survive the hunt', text: 'Everyone hunts the carrier — duels, weapons, traps. Fall, and it drops.' },
+  { icon: '👑', title: 'Claim the throne', text: 'Survive one full Final Lap with it. The new world is yours.' },
 ]
 
 /** Short tips shown on the loading screen. */

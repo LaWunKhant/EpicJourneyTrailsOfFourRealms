@@ -212,27 +212,40 @@ export function backToSetup() {
 export async function rollForStart() {
   if (game.phase !== 'start') return
   game.phase = 'busy'
-  let contenders = [...game.players]
-  let best = []
-  while (true) {
+
+  // Everyone rolls. Highest roll goes first (and chooses the realm), then the next highest, and so on.
+  // Players who tie roll again among themselves to decide their order.
+  async function rank(group) {
     const rolls = []
-    for (const p of contenders) {
+    for (const p of group) {
       const v = await animatedRoll()
       rolls.push({ p, v })
       log(`${p.name} rolls ${v}.`)
       await sleep(250)
     }
-    const top = Math.max(...rolls.map((r) => r.v))
-    best = rolls.filter((r) => r.v === top).map((r) => r.p)
-    if (best.length === 1) break
-    log(`Tie! ${best.map((b) => b.name).join(' and ')} roll again.`)
-    contenders = best
+    rolls.sort((x, y) => y.v - x.v)
+    const order = []
+    for (let i = 0; i < rolls.length; ) {
+      const same = rolls.filter((r) => r.v === rolls[i].v).map((r) => r.p)
+      if (same.length > 1) {
+        log(`Tie! ${same.map((t) => t.name).join(' and ')} roll again.`)
+        order.push(...(await rank(same)))
+      } else order.push(same[0])
+      i += same.length
+    }
+    return order
   }
-  const chooser = best[0]
+  const order = await rank([...game.players])
+  // New turn order: seat 0 = highest roll
+  game.players.splice(0, game.players.length, ...order)
+  game.players.forEach((p, i) => (p.seat = i))
+  log(`Turn order: ${order.map((p) => p.name).join(' → ')}.`)
+
+  const chooser = order[0]
   const realmIdx = await ask({
     who: chooser,
     title: `${chooser.name} chooses the starting realm`,
-    text: 'Everyone starts here, and the final lap ends here too. You will move last.',
+    text: `Everyone starts here, and the final lap ends here too. You move first. Turn order: ${order.map((p) => p.name).join(' → ')}.`,
     options: REALMS.map((r, i) => ({ label: `${r.icon} ${r.name}`, value: i })),
   })
   game.startRealm = realmIdx
@@ -242,9 +255,9 @@ export async function rollForStart() {
   // Xochitl — Sun Altar: 4 hearts while in the Aztec Realm
   const xo = byHero('xochitl')
   if (xo) xo.hp = maxHp(xo)
-  // The chooser moves last
-  game.current = (chooser.seat + 1) % game.players.length
-  roundStarter = game.current
+  // The highest roller moves first
+  game.current = 0
+  roundStarter = 0
   beginTurn()
 }
 

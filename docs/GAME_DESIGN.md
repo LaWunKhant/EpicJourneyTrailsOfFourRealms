@@ -128,7 +128,8 @@ Attack: play on your turn instead of / after moving ❓. Discard after use unles
 - **Starting realm (agreed 19 Dec):** all players roll; the highest roll chooses the starting
   realm for everyone (Shai → Egypt, Thera → Atlantis, Julius → Atlantis so everyone
   reaches Rome with cards and pays tax). The final lap also ends there.
-  ❓ Balance idea: the player who chose the realm moves last.
+- **Turn order (agreed 30 Dec):** the highest roller moves first, then the others in order of
+  their rolls (ties roll again among themselves).
 - One diamond (recommended; 4-diamond version = possible advanced mode later)
 - The diamond **replaces the relics** from the prototype. Shrine tiles → remove or turn into
   "draw a card" tiles ❓

@@ -103,16 +103,24 @@ function showRealm(id) {
       <p class="title-line">The Gods are watching. The {{ PRIZE.name }} awaits.</p>
       <div class="menu">
         <button class="btn-gold big" @click="ui.view = 'heroes'">⚔️ Begin the Journey</button>
-        <button class="btn-dark" @click="openStory">📜 The Story</button>
+        <button class="btn-dark" @click="openStory">📜 Game Lore</button>
         <button class="btn-dark" @click="ui.view = 'realms'">🗺️ Realm Atlas</button>
         <button class="btn-dark" @click="ui.view = 'howto'">👑 How to Win</button>
       </div>
     </div>
   </div>
 
-  <!-- STORY -->
-  <div v-else-if="ui.view === 'story'" class="intro scroll-bg">
+  <!-- GAME LORE -->
+  <div v-else-if="ui.view === 'story'" class="intro epic">
+    <div class="backdrop">
+      <div class="bd-board" :style="{ backgroundImage: `url('./assets/board.jpg')` }"></div>
+      <div class="bd-hero left" :style="{ backgroundImage: `url(${HEROES[page % HEROES.length].image})` }"></div>
+      <div class="bd-hero right" :style="{ backgroundImage: `url(${HEROES[(page + 1) % HEROES.length].image})` }"></div>
+      <div class="bd-embers"></div>
+    </div>
     <div class="scroll" :key="page">
+      <div class="scroll-ribbon">Game Lore</div>
+      <div class="scroll-sub">Epic Journey: Trails of Four Realms</div>
       <div class="scroll-head">{{ LORE_PAGES[page].title }}</div>
       <template v-if="LORE_PAGES[page].realms">
         <div v-for="r in atlasRealms" :key="r.id" class="lore-realm" :style="{ '--rc': r.color }">
@@ -121,6 +129,9 @@ function showRealm(id) {
         </div>
       </template>
       <p v-for="(t, i) in LORE_PAGES[page].text" :key="i" class="lore-p" :style="{ animationDelay: `${i * 0.6}s` }">{{ t }}</p>
+      <p v-if="LORE_PAGES[page].finale" class="finale" :style="{ animationDelay: `${LORE_PAGES[page].text.length * 0.6 + 0.4}s` }">
+        <span class="orn">✦</span>{{ LORE_PAGES[page].finale }}<span class="orn">✦</span>
+      </p>
       <div class="scroll-nav">
         <span class="dots"><i v-for="(p, i) in LORE_PAGES" :key="i" :class="{ on: i === page }"></i></span>
         <button class="btn-link" @click="ui.view = 'title'">Skip</button>
@@ -206,19 +217,38 @@ function showRealm(id) {
   </div>
 
   <!-- HOW TO WIN -->
-  <div v-else-if="ui.view === 'howto'" class="intro">
+  <div v-else-if="ui.view === 'howto'" class="intro epic howto">
+    <div class="backdrop">
+      <div class="bd-board" :style="{ backgroundImage: `url('./assets/board.jpg')` }"></div>
+      <div class="bd-hero left" :style="{ backgroundImage: `url(${HEROES[2].image})` }"></div>
+      <div class="bd-hero right" :style="{ backgroundImage: `url(${HEROES[3].image})` }"></div>
+      <div class="bd-embers"></div>
+    </div>
     <h2 class="screen-title">How to Win</h2>
-    <div class="steps">
-      <div v-for="(s, i) in HOW_TO_WIN" :key="i" class="step">
-        <div class="step-icon">{{ s.icon }}</div>
-        <div><b>{{ i + 1 }}. {{ s.title }}</b><p>{{ s.text }}</p></div>
+    <div class="goal">
+      <span class="goal-gem">{{ PRIZE.icon }}</span>
+      <div>
+        <div class="goal-kicker">Your goal</div>
+        <div class="goal-text">Seize the {{ PRIZE.name }} and survive the Final Lap.</div>
       </div>
     </div>
-    <button class="btn-gold" @click="ui.view = 'title'">‹ Back</button>
+    <div class="journey">
+      <div class="journey-line"></div>
+      <div v-for="(s, i) in HOW_TO_WIN" :key="i" class="jstep" :style="{ animationDelay: `${0.15 + i * 0.18}s` }">
+        <div class="medal"><span class="medal-icon">{{ s.icon }}</span><span class="medal-num">{{ i + 1 }}</span></div>
+        <div class="jtitle">{{ s.title }}</div>
+        <p>{{ s.text }}</p>
+      </div>
+    </div>
+    <div class="howto-nav">
+      <button class="btn-dark" @click="ui.view = 'title'">‹ Back</button>
+      <button class="btn-gold" @click="ui.view = 'heroes'">⚔️ Begin the Journey</button>
+    </div>
   </div>
 
   <!-- HERO SELECT -->
   <div v-else class="heroes-wrap">
+    <div class="backdrop fixed"><div class="bd-board" :style="{ backgroundImage: `url('./assets/board.jpg')` }"></div><div class="bd-embers"></div></div>
     <button class="btn-link back-title" @click="ui.view = 'title'">‹ Title</button>
     <SetupScreen />
   </div>
@@ -329,14 +359,91 @@ function showRealm(id) {
 .atlas-hero.soon { opacity: 0.55; }
 .atlas-hero.soon .av { border-style: dashed; background: #0006; }
 
-/* how to win */
+/* epic backdrop (board + heroes + embers) */
+.epic { isolation: isolate; }
+.backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: #0a0604; }
+.backdrop.fixed { position: fixed; }
+.bd-board {
+  position: absolute; inset: -6%; background-position: center; background-size: cover;
+  filter: blur(3px) brightness(0.45) saturate(1.2); animation: kenburns 40s ease-in-out infinite alternate;
+}
+@keyframes kenburns { from { transform: scale(1) rotate(0deg); } to { transform: scale(1.12) rotate(3deg); } }
+.bd-hero {
+  position: absolute; top: 0; bottom: 0; width: 36vw; background-size: cover; background-position: center 18%;
+  opacity: 0.75; animation: drift 12s ease-in-out infinite alternate;
+}
+.bd-hero.left { left: 0; -webkit-mask: linear-gradient(90deg, #000 30%, transparent); mask: linear-gradient(90deg, #000 30%, transparent); }
+.bd-hero.right { right: 0; -webkit-mask: linear-gradient(270deg, #000 30%, transparent); mask: linear-gradient(270deg, #000 30%, transparent); }
+@keyframes drift { to { transform: translateY(-14px) scale(1.03); } }
+.bd-embers {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 10% 90%, #ffb347, transparent), radial-gradient(2px 2px at 30% 80%, #ffd98a, transparent),
+    radial-gradient(3px 3px at 55% 95%, #ff8a3d, transparent), radial-gradient(2px 2px at 75% 85%, #ffd98a, transparent),
+    radial-gradient(2px 2px at 90% 92%, #ffb347, transparent), radial-gradient(3px 3px at 45% 70%, #ffcf6a, transparent);
+  background-size: 100% 100%; animation: embers 9s linear infinite; opacity: 0.8;
+}
+@keyframes embers { from { transform: translateY(0); opacity: 0.9; } to { transform: translateY(-60vh); opacity: 0; } }
+.epic::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at center, transparent 30%, #000c 100%); pointer-events: none; }
+
+/* lore scroll extras */
+.scroll { position: relative; }
+.scroll-ribbon {
+  position: absolute; top: -26px; left: 50%; transform: translateX(-50%); padding: 8px 46px;
+  font: 900 1.6rem 'Cinzel Decorative', 'Cinzel', serif; color: #3a2006;
+  background: linear-gradient(180deg, #c9965a, #8a5a2a); border: 2px solid #5a3410; border-radius: 10px;
+  box-shadow: 0 6px 16px #000a, inset 0 0 12px #3a200688; white-space: nowrap;
+}
+.scroll-sub { text-align: center; font: 700 1rem 'Cinzel', serif; color: #6b4210; margin: 18px 0 4px; letter-spacing: 1px; }
+.finale {
+  margin: 18px 0 6px; text-align: center; opacity: 0; animation: finale 1.2s forwards;
+  font: 900 1.45rem/1.45 'Cinzel Decorative', 'Cinzel', serif; color: #4a2404;
+  text-shadow: 0 0 14px #ffcf6a, 0 1px 0 #fff5d6;
+}
+.finale .orn { color: #a8701c; margin: 0 10px; }
+@keyframes finale { from { opacity: 0; transform: scale(0.94); letter-spacing: 4px; } to { opacity: 1; transform: none; letter-spacing: 0; } }
+
+/* how to win — journey */
+.howto { gap: 22px; }
+.goal {
+  display: flex; align-items: center; gap: 18px; padding: 14px 28px; border-radius: 16px;
+  background: #1b120bdd; border: 2px solid #e9b44c; box-shadow: 0 0 30px #e9b44c55;
+}
+.goal-gem { font-size: 3.4rem; filter: drop-shadow(0 0 16px #7fe0ff); animation: drift 2.4s ease-in-out infinite alternate; }
+.goal-kicker { font: 700 0.85rem 'Cinzel', serif; color: #b9a37f; letter-spacing: 3px; text-transform: uppercase; text-align: left; }
+.goal-text { font: 900 1.5rem 'Cinzel Decorative', 'Cinzel', serif; color: #ffd98a; text-align: left; }
+.journey { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; width: min(1300px, 96vw); }
+@media (max-width: 1000px) { .journey { grid-template-columns: repeat(3, 1fr); } .journey-line { display: none; } }
+.journey-line {
+  position: absolute; left: 8%; right: 8%; top: 52px; height: 4px; border-radius: 4px;
+  background: repeating-linear-gradient(90deg, #ffd98a 0 14px, transparent 14px 26px); filter: drop-shadow(0 0 6px #ffcf6a);
+  animation: march 1.2s linear infinite;
+}
+@keyframes march { to { background-position: 26px 0; } }
+.jstep { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; opacity: 0; animation: rise 0.6s forwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+.medal {
+  position: relative; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 38% 32%, #fffdf2, #ece3c8 45%, #a99d80); border: 5px solid #e2a948;
+  box-shadow: 0 0 0 3px #2a1806, 0 0 24px #ffcf6a88, inset 0 -8px 14px #0005;
+}
+.medal-icon { font-size: 2.6rem; }
+.medal-num {
+  position: absolute; bottom: -6px; right: -6px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  font: 900 1rem 'Cinzel', serif; color: #2a1704; background: linear-gradient(#ffe9ae, #e9b44c); border: 2px solid #6b4210;
+}
+.jtitle { margin-top: 12px; font: 900 1.05rem 'Cinzel', serif; color: #ffd98a; text-shadow: 0 2px 4px #000; }
+.jstep p { margin: 6px 0 0; font-size: 0.9rem; line-height: 1.45; color: #f3e6cf; text-shadow: 0 1px 3px #000; }
+.howto-nav { display: flex; gap: 12px; }
+
+/* how to win (old) */
 .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; width: min(1100px, 96vw); text-align: left; }
 .step { display: flex; gap: 14px; background: #1b120bf2; border: 1px solid #e9b44c55; border-radius: 12px; padding: 14px 16px; }
 .step-icon { font-size: 2rem; }
 .step b { font-family: 'Cinzel', serif; color: #ffd98a; }
 .step p { margin: 4px 0 0; line-height: 1.45; font-size: 0.92rem; }
 
-.heroes-wrap { position: relative; }
+.heroes-wrap { position: relative; isolation: isolate; }
 .back-title { position: absolute; top: 14px; left: 18px; z-index: 2; }
-@media (prefers-reduced-motion: reduce) { .load-emblem, .title-emblem, .scroll, .lore-p { animation: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .load-emblem, .title-emblem, .scroll, .lore-p, .finale, .jstep, .bd-board, .bd-hero, .bd-embers, .journey-line, .goal-gem { animation: none; opacity: 1; } }
 </style>
